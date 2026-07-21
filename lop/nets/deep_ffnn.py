@@ -58,6 +58,14 @@ class DeepFFNN(nn.Module):
         self.out_layer = Layer(in_shape=num_features, out_shape=num_outputs, act_type='linear')
         self.layers.extend(self.out_layer.layers)
 
+    def forward(self, x):
+        """
+        Forward pass for PyTorch's automatic call.
+        Returns only the final output (same as predict()[0]).
+        """
+        out, _ = self.predict(x)  # Reuse predict's logic
+        return out
+
     def predict(self, x):
         """
         Forward pass
@@ -73,3 +81,11 @@ class DeepFFNN(nn.Module):
         out = self.out_layer.forward(x=out)
         return out, activations
 
+    def embed(self, x):
+        activations = []
+        out = self.in_layer.forward(x=x)
+        activations.append(out)
+        for hidden_layer in self.hidden_layers:
+            out = hidden_layer.forward(x=out)
+            activations.append(out)
+        return activations[-1]
